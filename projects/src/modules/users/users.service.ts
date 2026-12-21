@@ -98,14 +98,16 @@ export class UsersService {
     id: string,
     refreshTokenHash: string,
     refreshTokenExpiresAt: Date,
-  ): Promise<void> {
-    await this.prisma.user.update({
-      where: { id },
+    sessionVersion: number,
+  ): Promise<boolean> {
+    const result = await this.prisma.user.updateMany({
+      where: { id, sessionVersion, isActive: true, deletedAt: null },
       data: {
         refreshTokenHash,
         refreshTokenExpiresAt,
       },
     });
+    return result.count === 1;
   }
 
   async rotateRefreshToken(
@@ -136,10 +138,25 @@ export class UsersService {
     });
   }
 
-  async updatePasswordHash(id: string, passwordHash: string): Promise<void> {
-    await this.prisma.user.update({
-      where: { id },
-      data: { passwordHash },
+  async updatePasswordHash(
+    id: string,
+    previousHash: string,
+    passwordHash: string,
+  ): Promise<boolean> {
+    const result = await this.prisma.user.updateMany({
+      where: {
+        id,
+        passwordHash: previousHash,
+        isActive: true,
+        deletedAt: null,
+      },
+      data: {
+        passwordHash,
+        refreshTokenHash: null,
+        refreshTokenExpiresAt: null,
+        sessionVersion: { increment: 1 },
+      },
     });
+    return result.count === 1;
   }
 }

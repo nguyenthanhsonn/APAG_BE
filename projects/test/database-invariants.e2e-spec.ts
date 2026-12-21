@@ -1,3 +1,8 @@
+import { ConfigService } from '@nestjs/config';
+import { JwtService } from '@nestjs/jwt';
+import { AdminUsersService } from '../src/modules/admin-users/admin-users.service';
+import { AuthService } from '../src/modules/auth/auth.service';
+import { AuthTokenStoreService } from '../src/modules/auth/jwt/auth-token-store';
 import { JwtStrategy } from '../src/modules/auth/strategies/jwt.strategy';
 import { UsersService } from '../src/modules/users/users.service';
 import { EvaluationAccessPolicy } from '../src/modules/training-evaluations/domain/evaluation-access.policy';
@@ -21,6 +26,9 @@ postgres('database business invariants', () => {
   const schema = `business_invariants_${randomBytes(8).toString('hex')}`;
   const tables = [
     'users',
+    'classes',
+    'faculties',
+    'password_reset_tokens',
     'class_students',
     'class_leader_assignments',
     'advisor_assignments',
@@ -141,14 +149,18 @@ postgres('database business invariants', () => {
     await insertForm(student, randomUUID());
     await insertForm(randomUUID(), semester);
   });
-  it('enforces one class per leader, while allowing multiple leaders in a class', async () => {
+  it('enforces one class per leader and one leader account per class', async () => {
     const user = randomUUID(),
       classId = randomUUID();
     await assertOneWinner([
       assignment('class_leader_assignments', user, classId),
       assignment('class_leader_assignments', user, randomUUID()),
     ]);
-    await assignment('class_leader_assignments', randomUUID(), classId);
+    const otherClassId = randomUUID();
+    await assertOneWinner([
+      assignment('class_leader_assignments', randomUUID(), otherClassId),
+      assignment('class_leader_assignments', randomUUID(), otherClassId),
+    ]);
   });
   it('enforces advisor pair uniqueness without forbidding one advisor across different classes', async () => {
     const user = randomUUID(),
@@ -368,14 +380,94 @@ postgres('database business invariants', () => {
     }
   });
 
-  it('removes finalization privilege from an older admin token immediately after a database role change', async () => {
+  it('creates a single separate class leader and invalidates both tokens on handover', async () => {
+    const cls = await prisma.class.create({
+      data: {
+        code: 'TEST-LT',
+        name: 'Test',
+        majorId: randomUUID(),
+        enrollmentYear: 2026,
+      },
+    });
+    const config = new ConfigService({
+      app: {
+        jwtAccessSecret: 'test-access-secret',
+        jwtRefreshSecret: 'test-refresh-secret',
+      },
+    });
+    const jwt = new JwtService();
+    const tokenStore = new AuthTokenStoreService(config);
+    const users = new UsersService(prisma as never);
+    const profiles = { invalidate: async () => undefined } as never;
+    const auth = new AuthService(
+      users,
+      jwt,
+      config,
+      tokenStore,
+      prisma as never,
+      {} as never,
+      profiles,
+    );
+    const admin = new AdminUsersService(
+      prisma as never,
+      tokenStore,
+      {} as never,
+      profiles,
+    );
+    const strategy = new JwtStrategy(config, users, tokenStore);
+    const input = {
+      classId: cls.id,
+      username: 'lt-test',
+      fullName: 'Lớp trưởng TEST-LT',
+      role: UserRole.ClassLeader,
+      password: 'old-password',
+    };
+
+    const leader = await admin.create(input);
+    expect(leader.classId).toBe(cls.id);
+    expect(
+      await prisma.classStudent.count({ where: { studentId: leader.id } }),
+    ).toBe(0);
+    await expect(
+      admin.create({ ...input, username: 'lt-test-2' }),
+    ).rejects.toBeInstanceOf(ConflictException);
+
+    const old = await auth.login({
+      username: input.username,
+      password: input.password,
+    });
+    await admin.resetClassLeaderPassword(leader.id, 'new-password');
+    await expect(
+      strategy.validate(jwt.decode(old.accessToken)),
+    ).rejects.toMatchObject({ status: 401 });
+    await expect(
+      auth.refreshToken({ refreshToken: old.refreshToken }),
+    ).rejects.toMatchObject({ status: 401 });
+    await expect(
+      auth.login({ username: input.username, password: input.password }),
+    ).rejects.toMatchObject({ status: 401 });
+
+    const next = await auth.login({
+      username: input.username,
+      password: 'new-password',
+    });
+    await expect(
+      strategy.validate(jwt.decode(next.accessToken)),
+    ).resolves.toMatchObject({
+      id: leader.id,
+      role: UserRole.ClassLeader,
+    });
+    expect((await admin.findOne(leader.id)).classId).toBe(cls.id);
+  });
+
+  it('removes finalization privilege from an older training department token immediately after a database role change', async () => {
     const user = await prisma.user.create({
       data: {
         username: 'current_role',
         email: 'current-role@example.test',
         fullName: 'Test',
         passwordHash: 'test-only-hash',
-        role: 'admin',
+        role: 'training_department',
       },
     });
     const strategy = new JwtStrategy(
@@ -387,7 +479,7 @@ postgres('database business invariants', () => {
       sub: user.id,
       username: user.username,
       email: user.email,
-      role: UserRole.Admin,
+      role: UserRole.TrainingDepartment,
       jti: randomUUID(),
     };
     expect(

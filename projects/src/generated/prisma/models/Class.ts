@@ -502,14 +502,6 @@ export type ClassUncheckedUpdateManyWithoutMajorNestedInput = {
   deleteMany?: Prisma.ClassScalarWhereInput | Prisma.ClassScalarWhereInput[]
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type ClassCreateNestedOneWithoutClassStudentsInput = {
   create?: Prisma.XOR<Prisma.ClassCreateWithoutClassStudentsInput, Prisma.ClassUncheckedCreateWithoutClassStudentsInput>
   connectOrCreate?: Prisma.ClassCreateOrConnectWithoutClassStudentsInput

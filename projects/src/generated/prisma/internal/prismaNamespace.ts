@@ -1815,6 +1815,7 @@ export const UserScalarFieldEnum = {
   phone: 'phone',
   dateOfBirth: 'dateOfBirth',
   isActive: 'isActive',
+  sessionVersion: 'sessionVersion',
   refreshTokenHash: 'refreshTokenHash',
   refreshTokenExpiresAt: 'refreshTokenExpiresAt',
   lockedAt: 'lockedAt',

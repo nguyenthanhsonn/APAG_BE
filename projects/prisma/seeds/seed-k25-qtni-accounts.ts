@@ -93,12 +93,6 @@ const studentsData: StudentSeedData[] = [
   { studentCode: '2505QTNI055', fullName: 'Nguyễn Thị Như Ý', dateOfBirth: '2007-07-30', classCode: 'QTNI-K25-L2' },
 ];
 
-// Mỗi lớp có đúng một lớp trưởng.
-const classLeaders: Record<string, string> = {
-  'QTNI-K25-L1': '2505QTNI001',
-  'QTNI-K25-L2': '2505QTNI028',
-};
-
 function toDateOnly(value: string): Date {
   return new Date(`${value}T00:00:00.000Z`);
 }
@@ -108,17 +102,6 @@ function toAccountEmail(studentCode: string): string {
 }
 
 async function main() {
-  // Kiểm tra mỗi lớp có đúng một sinh viên được chọn làm lớp trưởng.
-  for (const classInfo of classesData) {
-    const leaderCode = classLeaders[classInfo.code];
-    const matchingStudents = studentsData.filter(
-      (item) => item.classCode === classInfo.code && item.studentCode === leaderCode,
-    );
-    if (matchingStudents.length !== 1) {
-      throw new Error(`Lớp ${classInfo.code} phải có đúng một lớp trưởng hợp lệ`);
-    }
-  }
-
   console.log('Đang kết nối cơ sở dữ liệu...');
   const pool = new Pool({ connectionString: databaseUrl });
   const adapter = new PrismaPg(pool);
@@ -182,16 +165,13 @@ async function main() {
 
       const username = item.studentCode.toLowerCase();
       const email = toAccountEmail(item.studentCode);
-      const role = classLeaders[item.classCode] === item.studentCode
-        ? UserRole.class_leader
-        : UserRole.student;
       const student = await prisma.user.upsert({
         where: { email },
         update: {
           username,
           fullName: item.fullName,
           passwordHash,
-          role,
+          role: UserRole.student,
           dateOfBirth: toDateOnly(item.dateOfBirth),
           isActive: true,
           lockedAt: null,
@@ -204,7 +184,7 @@ async function main() {
           email,
           fullName: item.fullName,
           passwordHash,
-          role,
+          role: UserRole.student,
           dateOfBirth: toDateOnly(item.dateOfBirth),
           isActive: true,
         },
@@ -226,50 +206,7 @@ async function main() {
       });
     }
 
-    // Kiểm chứng role và quan hệ ghi danh thực tế sau khi upsert.
-    for (const classInfo of classesData) {
-      const leaderCode = classLeaders[classInfo.code];
-      const leader = await prisma.user.findUnique({
-        where: { email: toAccountEmail(leaderCode) },
-        select: { id: true, fullName: true, role: true },
-      });
-      const enrollment = leader && await prisma.classStudent.findFirst({
-        where: {
-          studentCode: leaderCode,
-          studentId: leader.id,
-          classId: classes[classInfo.code].id,
-          deletedAt: null,
-        },
-        select: { studentCode: true },
-      });
-      if (!leader || leader.role !== UserRole.class_leader || !enrollment) {
-        throw new Error(`Lớp trưởng ${leaderCode} chưa có role hoặc chưa được ghi danh đúng lớp ${classInfo.code}`);
-      }
-
-      // API kiểm tra ClassLeaderAssignment, không chỉ kiểm tra UserRole.
-      // Gán đúng classId kể cả khi tài khoản đã được seed trước đó.
-      await prisma.classLeaderAssignment.upsert({
-        where: { userId: leader.id },
-        update: { classId: classes[classInfo.code].id },
-        create: { userId: leader.id, classId: classes[classInfo.code].id },
-      });
-      // Đảm bảo mỗi lớp chỉ có một bản ghi phân công lớp trưởng.
-      // Không xóa tài khoản hoặc dữ liệu ghi danh của sinh viên khác.
-      await prisma.classLeaderAssignment.deleteMany({
-        where: {
-          classId: classes[classInfo.code].id,
-          userId: { not: leader.id },
-        },
-      });
-      const assignment = await prisma.classLeaderAssignment.findUnique({
-        where: { userId: leader.id },
-      });
-      if (!assignment || assignment.classId !== classes[classInfo.code].id) {
-        throw new Error(`Chưa phân công được lớp trưởng ${leaderCode} cho lớp ${classInfo.code}`);
-      }
-      console.log(`Đã phân công lớp trưởng ${classInfo.code}: ${leader.fullName} (${leaderCode}), role=${leader.role}`);
-    }
-    console.log('Seed tài khoản QTNI khóa 25 hoàn tất: 2 class_leader, 46 student.');
+    console.log('Đã seed 48 tài khoản sinh viên. Admin tạo tài khoản lớp trưởng riêng khi cần.');
     console.log('Username: mã sinh viên viết thường, ví dụ 2505qtni001');
     console.log('Email: <mã sinh viên viết thường>@csmts.local');
     console.log('Mật khẩu mặc định:', DEFAULT_PASSWORD);
