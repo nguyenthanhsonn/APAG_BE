@@ -25,6 +25,7 @@ export const authProfileUserSelect = {
 // Principal hiện tại: query tối thiểu cho authorization, không lấy password/token hash.
 export const authorizationUserSelect = {
   ...authProfileUserSelect,
+  sessionVersion: true,
   deletedAt: true,
 } satisfies Prisma.UserSelect;
 export type AuthorizationUser = Prisma.UserGetPayload<{
@@ -36,6 +37,7 @@ export const loginUserSelect = {
   id: true,
   username: true,
   email: true,
+  sessionVersion: true,
   passwordHash: true,
   role: true,
   isActive: true,
@@ -52,6 +54,7 @@ export const refreshTokenUserSelect = {
   email: true,
   role: true,
   isActive: true,
+  sessionVersion: true,
   refreshTokenHash: true,
   refreshTokenExpiresAt: true,
 } satisfies Prisma.UserSelect;

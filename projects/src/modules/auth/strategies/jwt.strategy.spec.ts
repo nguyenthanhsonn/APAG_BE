@@ -63,6 +63,24 @@ describe('JwtStrategy current authorization principal', () => {
       );
     },
   );
+  it('rejects an access token issued before the password was reset', async () => {
+    const { strategy, users } = setup();
+    users.findAuthorizationUserById.mockResolvedValue({
+      ...current,
+      role: UserRole.ClassLeader,
+      sessionVersion: 1,
+    });
+    await expect(strategy.validate(payload)).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
+    await expect(
+      strategy.validate({ ...payload, sessionVersion: 1 }),
+    ).resolves.toMatchObject({
+      id: current.id,
+      role: UserRole.ClassLeader,
+    });
+  });
+
   it('rejects revoked tokens before loading the account', async () => {
     const { strategy, tokens, users } = setup();
     tokens.isTokenRevoked.mockResolvedValue(true);

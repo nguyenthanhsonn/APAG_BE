@@ -190,14 +190,14 @@ export type ClassLeaderAssignmentOrderByWithRelationInput = {
 export type ClassLeaderAssignmentWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   userId?: string
+  classId?: string
   AND?: Prisma.ClassLeaderAssignmentWhereInput | Prisma.ClassLeaderAssignmentWhereInput[]
   OR?: Prisma.ClassLeaderAssignmentWhereInput[]
   NOT?: Prisma.ClassLeaderAssignmentWhereInput | Prisma.ClassLeaderAssignmentWhereInput[]
-  classId?: Prisma.UuidFilter<"ClassLeaderAssignment"> | string
   assignedAt?: Prisma.DateTimeFilter<"ClassLeaderAssignment"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   class?: Prisma.XOR<Prisma.ClassScalarRelationFilter, Prisma.ClassWhereInput>
-}, "id" | "userId">
+}, "id" | "userId" | "classId">
 
 export type ClassLeaderAssignmentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder

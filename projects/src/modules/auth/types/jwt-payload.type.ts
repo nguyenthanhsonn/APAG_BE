@@ -5,6 +5,7 @@ export type TokenSubject = {
   username: string;
   email: string;
   role: UserRole;
+  sessionVersion?: number;
 };
 
 export type JwtPayload = {
@@ -12,6 +13,7 @@ export type JwtPayload = {
   username: string;
   email: string;
   role: UserRole;
+  sessionVersion?: number;
   jti?: string;
   revocationStamp?: string;
   iat?: number;

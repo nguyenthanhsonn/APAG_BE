@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import { Prisma } from '../../generated/prisma/client';
 import {
@@ -179,15 +179,23 @@ export class AdminClassCatalogRepository {
 
   async replaceClassLeaders(classId: string, userIds: string[]): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
-      await tx.classLeaderAssignment.deleteMany({ where: { classId } });
-
-      if (userIds.length === 0) {
+      const assignment = await tx.classLeaderAssignment.findUnique({
+        where: { classId },
+        select: { userId: true },
+      });
+      const [userId] = userIds;
+      if (assignment) {
+        if (assignment.userId !== userId) {
+          throw new ConflictException(
+            'Tài khoản lớp trưởng đã gắn cố định với lớp. Hãy đặt lại mật khẩu để bàn giao',
+          );
+        }
         return;
       }
 
-      await tx.classLeaderAssignment.createMany({
-        data: userIds.map((userId) => ({ classId, userId })),
-      });
+      if (userId) {
+        await tx.classLeaderAssignment.create({ data: { classId, userId } });
+      }
     });
   }
 

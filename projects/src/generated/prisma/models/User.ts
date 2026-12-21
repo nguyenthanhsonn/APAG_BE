@@ -20,8 +20,18 @@ export type UserModel = runtime.Types.Result.DefaultSelection<Prisma.$UserPayloa
 
 export type AggregateUser = {
   _count: UserCountAggregateOutputType | null
+  _avg: UserAvgAggregateOutputType | null
+  _sum: UserSumAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
+}
+
+export type UserAvgAggregateOutputType = {
+  sessionVersion: number | null
+}
+
+export type UserSumAggregateOutputType = {
+  sessionVersion: number | null
 }
 
 export type UserMinAggregateOutputType = {
@@ -34,6 +44,7 @@ export type UserMinAggregateOutputType = {
   phone: string | null
   dateOfBirth: Date | null
   isActive: boolean | null
+  sessionVersion: number | null
   refreshTokenHash: string | null
   refreshTokenExpiresAt: Date | null
   lockedAt: Date | null
@@ -52,6 +63,7 @@ export type UserMaxAggregateOutputType = {
   phone: string | null
   dateOfBirth: Date | null
   isActive: boolean | null
+  sessionVersion: number | null
   refreshTokenHash: string | null
   refreshTokenExpiresAt: Date | null
   lockedAt: Date | null
@@ -70,6 +82,7 @@ export type UserCountAggregateOutputType = {
   phone: number
   dateOfBirth: number
   isActive: number
+  sessionVersion: number
   refreshTokenHash: number
   refreshTokenExpiresAt: number
   lockedAt: number
@@ -79,6 +92,14 @@ export type UserCountAggregateOutputType = {
   _all: number
 }
 
+
+export type UserAvgAggregateInputType = {
+  sessionVersion?: true
+}
+
+export type UserSumAggregateInputType = {
+  sessionVersion?: true
+}
 
 export type UserMinAggregateInputType = {
   id?: true
@@ -90,6 +111,7 @@ export type UserMinAggregateInputType = {
   phone?: true
   dateOfBirth?: true
   isActive?: true
+  sessionVersion?: true
   refreshTokenHash?: true
   refreshTokenExpiresAt?: true
   lockedAt?: true
@@ -108,6 +130,7 @@ export type UserMaxAggregateInputType = {
   phone?: true
   dateOfBirth?: true
   isActive?: true
+  sessionVersion?: true
   refreshTokenHash?: true
   refreshTokenExpiresAt?: true
   lockedAt?: true
@@ -126,6 +149,7 @@ export type UserCountAggregateInputType = {
   phone?: true
   dateOfBirth?: true
   isActive?: true
+  sessionVersion?: true
   refreshTokenHash?: true
   refreshTokenExpiresAt?: true
   lockedAt?: true
@@ -173,6 +197,18 @@ export type UserAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: UserAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   *
+   * Select which fields to sum
+  **/
+  _sum?: UserSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   *
    * Select which fields to find the minimum value
   **/
   _min?: UserMinAggregateInputType
@@ -203,6 +239,8 @@ export type UserGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   _count?: UserCountAggregateInputType | true
+  _avg?: UserAvgAggregateInputType
+  _sum?: UserSumAggregateInputType
   _min?: UserMinAggregateInputType
   _max?: UserMaxAggregateInputType
 }
@@ -217,6 +255,7 @@ export type UserGroupByOutputType = {
   phone: string | null
   dateOfBirth: Date | null
   isActive: boolean
+  sessionVersion: number
   refreshTokenHash: string | null
   refreshTokenExpiresAt: Date | null
   lockedAt: Date | null
@@ -224,6 +263,8 @@ export type UserGroupByOutputType = {
   updatedAt: Date
   deletedAt: Date | null
   _count: UserCountAggregateOutputType | null
+  _avg: UserAvgAggregateOutputType | null
+  _sum: UserSumAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
 }
@@ -256,6 +297,7 @@ export type UserWhereInput = {
   phone?: Prisma.StringNullableFilter<"User"> | string | null
   dateOfBirth?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   isActive?: Prisma.BoolFilter<"User"> | boolean
+  sessionVersion?: Prisma.IntFilter<"User"> | number
   refreshTokenHash?: Prisma.StringNullableFilter<"User"> | string | null
   refreshTokenExpiresAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   lockedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
@@ -286,6 +328,7 @@ export type UserOrderByWithRelationInput = {
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   dateOfBirth?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   refreshTokenHash?: Prisma.SortOrderInput | Prisma.SortOrder
   refreshTokenExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lockedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -319,6 +362,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   phone?: Prisma.StringNullableFilter<"User"> | string | null
   dateOfBirth?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   isActive?: Prisma.BoolFilter<"User"> | boolean
+  sessionVersion?: Prisma.IntFilter<"User"> | number
   refreshTokenHash?: Prisma.StringNullableFilter<"User"> | string | null
   refreshTokenExpiresAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   lockedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
@@ -349,6 +393,7 @@ export type UserOrderByWithAggregationInput = {
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   dateOfBirth?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   refreshTokenHash?: Prisma.SortOrderInput | Prisma.SortOrder
   refreshTokenExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lockedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -356,8 +401,10 @@ export type UserOrderByWithAggregationInput = {
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
+  _avg?: Prisma.UserAvgOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
   _min?: Prisma.UserMinOrderByAggregateInput
+  _sum?: Prisma.UserSumOrderByAggregateInput
 }
 
 export type UserScalarWhereWithAggregatesInput = {
@@ -373,6 +420,7 @@ export type UserScalarWhereWithAggregatesInput = {
   phone?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   dateOfBirth?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  sessionVersion?: Prisma.IntWithAggregatesFilter<"User"> | number
   refreshTokenHash?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   refreshTokenExpiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   lockedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
@@ -391,6 +439,7 @@ export type UserCreateInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -421,6 +470,7 @@ export type UserUncheckedCreateInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -451,6 +501,7 @@ export type UserUpdateInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -481,6 +532,7 @@ export type UserUncheckedUpdateInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -511,6 +563,7 @@ export type UserCreateManyInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -529,6 +582,7 @@ export type UserUpdateManyMutationInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -547,6 +601,7 @@ export type UserUncheckedUpdateManyInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -565,12 +620,17 @@ export type UserCountOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   dateOfBirth?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   refreshTokenHash?: Prisma.SortOrder
   refreshTokenExpiresAt?: Prisma.SortOrder
   lockedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+}
+
+export type UserAvgOrderByAggregateInput = {
+  sessionVersion?: Prisma.SortOrder
 }
 
 export type UserMaxOrderByAggregateInput = {
@@ -583,6 +643,7 @@ export type UserMaxOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   dateOfBirth?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   refreshTokenHash?: Prisma.SortOrder
   refreshTokenExpiresAt?: Prisma.SortOrder
   lockedAt?: Prisma.SortOrder
@@ -601,12 +662,17 @@ export type UserMinOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   dateOfBirth?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
   refreshTokenHash?: Prisma.SortOrder
   refreshTokenExpiresAt?: Prisma.SortOrder
   lockedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+}
+
+export type UserSumOrderByAggregateInput = {
+  sessionVersion?: Prisma.SortOrder
 }
 
 export type UserScalarRelationFilter = {
@@ -637,6 +703,14 @@ export type NullableDateTimeFieldUpdateOperationsInput = {
 
 export type BoolFieldUpdateOperationsInput = {
   set?: boolean
+}
+
+export type IntFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -827,6 +901,7 @@ export type UserCreateWithoutPostsInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -856,6 +931,7 @@ export type UserUncheckedCreateWithoutPostsInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -901,6 +977,7 @@ export type UserUpdateWithoutPostsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -930,6 +1007,7 @@ export type UserUncheckedUpdateWithoutPostsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -959,6 +1037,7 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -988,6 +1067,7 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -1033,6 +1113,7 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1062,6 +1143,7 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1091,6 +1173,7 @@ export type UserCreateWithoutFacultyAssignmentInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -1120,6 +1203,7 @@ export type UserUncheckedCreateWithoutFacultyAssignmentInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -1165,6 +1249,7 @@ export type UserUpdateWithoutFacultyAssignmentInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1194,6 +1279,7 @@ export type UserUncheckedUpdateWithoutFacultyAssignmentInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1223,6 +1309,7 @@ export type UserCreateWithoutClassStudentsInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -1252,6 +1339,7 @@ export type UserUncheckedCreateWithoutClassStudentsInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -1297,6 +1385,7 @@ export type UserUpdateWithoutClassStudentsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1326,6 +1415,7 @@ export type UserUncheckedUpdateWithoutClassStudentsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1355,6 +1445,7 @@ export type UserCreateWithoutClassLeaderAssignmentsInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -1384,6 +1475,7 @@ export type UserUncheckedCreateWithoutClassLeaderAssignmentsInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -1429,6 +1521,7 @@ export type UserUpdateWithoutClassLeaderAssignmentsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1458,6 +1551,7 @@ export type UserUncheckedUpdateWithoutClassLeaderAssignmentsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1487,6 +1581,7 @@ export type UserCreateWithoutAdvisorAssignmentsInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -1516,6 +1611,7 @@ export type UserUncheckedCreateWithoutAdvisorAssignmentsInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -1561,6 +1657,7 @@ export type UserUpdateWithoutAdvisorAssignmentsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1590,6 +1687,7 @@ export type UserUncheckedUpdateWithoutAdvisorAssignmentsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1619,6 +1717,7 @@ export type UserCreateWithoutEvaluationFormsInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -1648,6 +1747,7 @@ export type UserUncheckedCreateWithoutEvaluationFormsInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -1682,6 +1782,7 @@ export type UserCreateWithoutClassLeaderReviewedFormsInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -1711,6 +1812,7 @@ export type UserUncheckedCreateWithoutClassLeaderReviewedFormsInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -1745,6 +1847,7 @@ export type UserCreateWithoutClassReviewedFormsInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -1774,6 +1877,7 @@ export type UserUncheckedCreateWithoutClassReviewedFormsInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -1808,6 +1912,7 @@ export type UserCreateWithoutAdminFinalizedFormsInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -1837,6 +1942,7 @@ export type UserUncheckedCreateWithoutAdminFinalizedFormsInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -1882,6 +1988,7 @@ export type UserUpdateWithoutEvaluationFormsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1911,6 +2018,7 @@ export type UserUncheckedUpdateWithoutEvaluationFormsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1951,6 +2059,7 @@ export type UserUpdateWithoutClassLeaderReviewedFormsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1980,6 +2089,7 @@ export type UserUncheckedUpdateWithoutClassLeaderReviewedFormsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2020,6 +2130,7 @@ export type UserUpdateWithoutClassReviewedFormsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2049,6 +2160,7 @@ export type UserUncheckedUpdateWithoutClassReviewedFormsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2089,6 +2201,7 @@ export type UserUpdateWithoutAdminFinalizedFormsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2118,6 +2231,7 @@ export type UserUncheckedUpdateWithoutAdminFinalizedFormsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2147,6 +2261,7 @@ export type UserCreateWithoutEvidencesInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -2176,6 +2291,7 @@ export type UserUncheckedCreateWithoutEvidencesInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -2221,6 +2337,7 @@ export type UserUpdateWithoutEvidencesInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2250,6 +2367,7 @@ export type UserUncheckedUpdateWithoutEvidencesInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2279,6 +2397,7 @@ export type UserCreateWithoutNotificationsInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -2308,6 +2427,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   phone?: string | null
   dateOfBirth?: Date | string | null
   isActive?: boolean
+  sessionVersion?: number
   refreshTokenHash?: string | null
   refreshTokenExpiresAt?: Date | string | null
   lockedAt?: Date | string | null
@@ -2353,6 +2473,7 @@ export type UserUpdateWithoutNotificationsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2382,6 +2503,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refreshTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2532,6 +2654,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   phone?: boolean
   dateOfBirth?: boolean
   isActive?: boolean
+  sessionVersion?: boolean
   refreshTokenHash?: boolean
   refreshTokenExpiresAt?: boolean
   lockedAt?: boolean
@@ -2563,6 +2686,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   phone?: boolean
   dateOfBirth?: boolean
   isActive?: boolean
+  sessionVersion?: boolean
   refreshTokenHash?: boolean
   refreshTokenExpiresAt?: boolean
   lockedAt?: boolean
@@ -2581,6 +2705,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   phone?: boolean
   dateOfBirth?: boolean
   isActive?: boolean
+  sessionVersion?: boolean
   refreshTokenHash?: boolean
   refreshTokenExpiresAt?: boolean
   lockedAt?: boolean
@@ -2599,6 +2724,7 @@ export type UserSelectScalar = {
   phone?: boolean
   dateOfBirth?: boolean
   isActive?: boolean
+  sessionVersion?: boolean
   refreshTokenHash?: boolean
   refreshTokenExpiresAt?: boolean
   lockedAt?: boolean
@@ -2607,7 +2733,7 @@ export type UserSelectScalar = {
   deletedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "username" | "email" | "passwordHash" | "role" | "fullName" | "phone" | "dateOfBirth" | "isActive" | "refreshTokenHash" | "refreshTokenExpiresAt" | "lockedAt" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "username" | "email" | "passwordHash" | "role" | "fullName" | "phone" | "dateOfBirth" | "isActive" | "sessionVersion" | "refreshTokenHash" | "refreshTokenExpiresAt" | "lockedAt" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   classStudents?: boolean | Prisma.User$classStudentsArgs<ExtArgs>
   advisorAssignments?: boolean | Prisma.User$advisorAssignmentsArgs<ExtArgs>
@@ -2652,6 +2778,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     phone: string | null
     dateOfBirth: Date | null
     isActive: boolean
+    sessionVersion: number
     refreshTokenHash: string | null
     refreshTokenExpiresAt: Date | null
     lockedAt: Date | null
@@ -3102,6 +3229,7 @@ export interface UserFieldRefs {
   readonly phone: Prisma.FieldRef<"User", 'String'>
   readonly dateOfBirth: Prisma.FieldRef<"User", 'DateTime'>
   readonly isActive: Prisma.FieldRef<"User", 'Boolean'>
+  readonly sessionVersion: Prisma.FieldRef<"User", 'Int'>
   readonly refreshTokenHash: Prisma.FieldRef<"User", 'String'>
   readonly refreshTokenExpiresAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly lockedAt: Prisma.FieldRef<"User", 'DateTime'>

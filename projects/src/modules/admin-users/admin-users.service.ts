@@ -130,6 +130,10 @@ export class AdminUsersService {
       'Vui lòng dùng API /admin/students để tạo sinh viên',
     );
 
+    if (dto.role === SharedUserRole.ClassLeader && !dto.classId) {
+      throw new BadRequestException('Vui lòng chọn lớp phụ trách');
+    }
+
     const username = normalizeUsername(dto.username);
     const resolvedEmail = dto.email?.trim()
       ? normalizeEmail(dto.email)
@@ -145,6 +149,14 @@ export class AdminUsersService {
       const user = await this.prisma.$transaction(async (tx) => {
         if (dto.classId) {
           await assertClassExists(tx, dto.classId);
+          if (
+            dto.role === SharedUserRole.ClassLeader &&
+            (await tx.classLeaderAssignment.findUnique({
+              where: { classId: dto.classId },
+            }))
+          ) {
+            throw new ConflictException('Lớp đã có tài khoản lớp trưởng');
+          }
         }
 
         if (dto.facultyId) {
@@ -221,7 +233,24 @@ export class AdminUsersService {
       throw new BadRequestException('Chưa cung cấp thông tin cần cập nhật');
     }
 
-    await this.assertManagedActiveExists(id);
+    const current = await this.assertManagedActiveExists(id);
+    if (current.role === PrismaUserRole.class_leader) {
+      if (
+        (dto.role !== undefined && dto.role !== SharedUserRole.ClassLeader) ||
+        (dto.classId !== undefined &&
+          dto.classId !== current.classLeaderAssignments[0]?.classId) ||
+        (dto.username !== undefined &&
+          normalizeUsername(dto.username) !== current.username)
+      ) {
+        throw new BadRequestException(
+          'Tài khoản lớp trưởng có vai trò, lớp và tên đăng nhập cố định',
+        );
+      }
+    } else if (dto.role === SharedUserRole.ClassLeader) {
+      throw new BadRequestException(
+        'Vui lòng tạo riêng tài khoản lớp trưởng cho lớp',
+      );
+    }
 
     if (dto.role !== undefined) {
       this.assertNotStudentRole(
@@ -295,7 +324,7 @@ export class AdminUsersService {
           await clearManagedFacultyAssignments(tx, id);
         }
 
-        if (dto.classId) {
+        if (dto.classId && effectiveRole !== SharedUserRole.ClassLeader) {
           await replaceManagedClassAssignment(
             tx,
             id,
@@ -362,9 +391,51 @@ export class AdminUsersService {
     return mapToAdminUserResponse(user);
   }
 
+  async resetClassLeaderPassword(id: string, password: string): Promise<void> {
+    const current = await this.prisma.user.findFirst({
+      where: { id, role: PrismaUserRole.class_leader, deletedAt: null },
+      select: { passwordHash: true, sessionVersion: true },
+    });
+    if (!current) {
+      throw new NotFoundException('Không tìm thấy tài khoản lớp trưởng');
+    }
+    if (await bcrypt.compare(password, current.passwordHash)) {
+      throw new BadRequestException('Mật khẩu mới phải khác mật khẩu hiện tại');
+    }
+
+    const passwordHash = await bcrypt.hash(password, PASSWORD_SALT_ROUNDS);
+    await this.prisma.$transaction(async (tx) => {
+      const result = await tx.user.updateMany({
+        where: {
+          id,
+          passwordHash: current.passwordHash,
+          sessionVersion: current.sessionVersion,
+        },
+        data: {
+          passwordHash,
+          refreshTokenHash: null,
+          refreshTokenExpiresAt: null,
+          sessionVersion: { increment: 1 },
+        },
+      });
+      if (result.count !== 1) {
+        throw new ConflictException('Mật khẩu vừa thay đổi, vui lòng thử lại');
+      }
+      await tx.passwordResetToken.updateMany({
+        where: { userId: id, usedAt: null },
+        data: { usedAt: new Date() },
+      });
+    });
+  }
+
   /** Xóa mềm tài khoản khỏi hệ thống và thu hồi phiên đăng nhập đang hoạt động. */
   async remove(id: string, currentUserId: string): Promise<AdminUserResponse> {
-    await this.assertActiveExists(id);
+    const current = await this.assertActiveExists(id);
+    if (current.role === PrismaUserRole.class_leader) {
+      throw new BadRequestException(
+        'Hãy khóa hoặc đặt lại mật khẩu cho tài khoản lớp trưởng của lớp',
+      );
+    }
     this.assertNotSelf(id, currentUserId, 'xóa');
 
     try {
@@ -403,34 +474,40 @@ export class AdminUsersService {
   }
 
   /** Đảm bảo tài khoản nhân sự được quản lý tồn tại và chưa bị xóa mềm trước khi cho phép chỉnh sửa thông tin. */
-  private async assertManagedActiveExists(id: string): Promise<void> {
+  private async assertManagedActiveExists(id: string) {
     const user = await this.prisma.user.findFirst({
       where: {
         id,
         deletedAt: null,
         role: { in: MANAGED_PRISMA_USER_ROLES },
       },
-      select: { id: true },
+      select: {
+        role: true,
+        username: true,
+        classLeaderAssignments: { select: { classId: true } },
+      },
     });
 
     if (!user) {
       throw new NotFoundException('Không tìm thấy tài khoản');
     }
+    return user;
   }
 
   /** Đảm bảo tài khoản bất kỳ role nào tồn tại và chưa bị xóa mềm trước khi khóa/xóa. */
-  private async assertActiveExists(id: string): Promise<void> {
+  private async assertActiveExists(id: string) {
     const user = await this.prisma.user.findFirst({
       where: {
         id,
         deletedAt: null,
       },
-      select: { id: true },
+      select: { role: true },
     });
 
     if (!user) {
       throw new NotFoundException('Không tìm thấy tài khoản');
     }
+    return user;
   }
 
   /** Chặn admin tự khóa hoặc tự xóa chính tài khoản đang đăng nhập. */

@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -19,6 +20,7 @@ import { AdminUsersService } from './admin-users.service';
 import { CreateAdminUserDto } from './dto/create-admin-user.dto';
 import { GetAdminUsersQueryDto } from './dto/get-admin-users-query.dto';
 import { LockAdminUserDto } from './dto/lock-admin-user.dto';
+import { ResetClassLeaderPasswordDto } from './dto/reset-class-leader-password.dto';
 import { UpdateAdminUserDto } from './dto/update-admin-user.dto';
 import {
   ApiBearerAuth,
@@ -80,6 +82,16 @@ export class AdminUsersController {
     @CurrentUser('id') currentUserId: string,
   ) {
     return this.adminUsersService.update(id, dto, currentUserId);
+  }
+
+  @ApiOperation({ summary: 'Đặt lại mật khẩu và thu hồi phiên của tài khoản lớp trưởng' })
+  @Patch(':id/password')
+  @HttpCode(204)
+  resetClassLeaderPassword(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ResetClassLeaderPasswordDto,
+  ) {
+    return this.adminUsersService.resetClassLeaderPassword(id, dto.newPassword);
   }
 
   @ApiOperation({

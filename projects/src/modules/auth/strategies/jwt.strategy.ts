@@ -30,6 +30,9 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     if (!user || !user.isActive || user.deletedAt) {
       throw new UnauthorizedException('Tài khoản không còn hoạt động');
     }
+    if ((payload.sessionVersion ?? 0) !== (user.sessionVersion ?? 0)) {
+      throw new UnauthorizedException('Phiên đăng nhập đã bị thu hồi');
+    }
     // JWT xác nhận danh tính; quyền hiện tại lấy từ DB, không tin role cũ trong token.
     return {
       id: user.id,

@@ -538,6 +538,9 @@ export class AdminClassCatalogService {
     }
 
     const userIds = [...new Set(dto.userIds)];
+    if (userIds.length > 1) {
+      throw new BadRequestException('Mỗi lớp chỉ có một tài khoản lớp trưởng');
+    }
     if (userIds.length > 0) {
       const users =
         await this.repository.findAssignableClassLeaderUsers(userIds);

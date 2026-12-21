@@ -56,6 +56,12 @@ export function throwBusinessUniqueConflict(error: unknown): void {
   else if (/student_code|studentCode/.test(identity))
     message = 'Mã sinh viên đã tồn tại';
   else if (/email/.test(identity)) message = 'Email đã tồn tại';
+  else if (
+    /class_leader_assignments_class_id_key|ClassLeaderAssignment.*class_?id/i.test(
+      identity,
+    )
+  )
+    message = 'Lớp đã có tài khoản lớp trưởng';
   else if (/ClassLeaderAssignment|class_leader_assignments/.test(identity))
     message = 'Lớp trưởng đã được phân công cho một lớp khác';
   else if (/AdvisorAssignment|advisor_assignments/.test(identity))

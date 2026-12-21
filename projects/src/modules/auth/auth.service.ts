@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import type { User, UserRole } from 'src/common/shared';
+import { type User, UserRole } from 'src/common/shared';
 import * as bcrypt from 'bcrypt';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { PrismaService } from '../../database/prisma.service';
@@ -103,6 +103,7 @@ export class AuthService {
       username: user.username,
       email: user.email,
       role: user.role as UserRole,
+      sessionVersion: user.sessionVersion,
     });
   }
 
@@ -128,7 +129,11 @@ export class AuthService {
     const payload = await this.verifyRefreshToken(dto.refreshToken);
     const user = await this.usersService.findByIdWithRefreshToken(payload.sub);
 
-    if (!user || !user.isActive) {
+    if (
+      !user ||
+      !user.isActive ||
+      (payload.sessionVersion ?? 0) !== (user.sessionVersion ?? 0)
+    ) {
       throw new UnauthorizedException('Mã làm mới không hợp lệ');
     }
 
@@ -156,6 +161,7 @@ export class AuthService {
         username: user.username,
         email: user.email,
         role: user.role as UserRole,
+        sessionVersion: user.sessionVersion,
       },
       user.refreshTokenHash,
     );
@@ -186,6 +192,7 @@ export class AuthService {
       where: {
         deletedAt: null,
         isActive: true,
+        role: { not: UserRole.ClassLeader },
         OR: [{ username: identifier }, { email: identifier }],
       },
       select: { id: true, email: true, fullName: true },
@@ -249,6 +256,7 @@ export class AuthService {
             id: true,
             passwordHash: true,
             deletedAt: true,
+            role: true,
           },
         },
       },
@@ -258,6 +266,7 @@ export class AuthService {
       !resetToken ||
       resetToken.usedAt ||
       resetToken.expiresAt.getTime() <= Date.now() ||
+      resetToken.user.role === UserRole.ClassLeader ||
       resetToken.user.deletedAt
     ) {
       throw new BadRequestException(
@@ -333,8 +342,14 @@ export class AuthService {
       dto.newPassword,
       PASSWORD_SALT_ROUNDS,
     );
-    await this.usersService.updatePasswordHash(user.id, passwordHash);
-    await this.usersService.clearRefreshToken(user.id);
+    const updated = await this.usersService.updatePasswordHash(
+      user.id,
+      userWithPassword.passwordHash,
+      passwordHash,
+    );
+    if (!updated) {
+      throw new UnauthorizedException('Mật khẩu hiện tại đã thay đổi');
+    }
     await this.tokenStore.revokeUserTokensIssuedBefore(user.id);
     await this.profiles.invalidate(user.id);
     await this.tokenStore.revokeToken(user.accessTokenId, user.tokenExpiresAt);
@@ -373,11 +388,15 @@ export class AuthService {
           'Mã làm mới đã được sử dụng hoặc đã bị thu hồi',
         );
     } else {
-      await this.usersService.updateRefreshToken(
+      const updated = await this.usersService.updateRefreshToken(
         subject.id,
         refreshTokenHash,
         refreshTokenExpiresAt,
+        subject.sessionVersion ?? 0,
       );
+      if (!updated) {
+        throw new UnauthorizedException('Phiên đăng nhập đã bị thu hồi');
+      }
     }
 
     return {
@@ -396,6 +415,7 @@ export class AuthService {
       username: subject.username,
       email: subject.email,
       role: subject.role,
+      sessionVersion: subject.sessionVersion,
       jti: randomUUID(),
     };
 
@@ -419,6 +439,7 @@ export class AuthService {
       username: subject.username,
       email: subject.email,
       role: subject.role,
+      sessionVersion: subject.sessionVersion,
     };
 
     return this.jwtService.signAsync(payload, {
