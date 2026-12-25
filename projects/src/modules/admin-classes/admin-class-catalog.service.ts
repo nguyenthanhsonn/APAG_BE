@@ -233,16 +233,16 @@ export class AdminClassCatalogService {
     headerRow.alignment = { vertical: 'middle', horizontal: 'center' };
 
     sheet.addRow({
-      code: 'CNTT01',
-      name: 'Công nghệ thông tin 01',
-      facultyName: 'Công nghệ thông tin',
-      majorName: 'Công nghệ phần mềm',
+      code: 'VD-QTNL-K26',
+      name: 'Ví dụ lớp Quản trị nhân lực K26',
+      facultyName: 'Khoa Kinh tế',
+      majorName: 'Quản trị nhân lực',
     });
     sheet.addRow({
-      code: 'CNTT02',
-      name: 'Công nghệ thông tin 02',
-      facultyName: 'Công nghệ thông tin',
-      majorName: 'Hệ thống thông tin',
+      code: 'VD-QLNN-K26',
+      name: 'Ví dụ lớp Quản lý nhà nước K26',
+      facultyName: 'Khoa Hành chính và Quản trị',
+      majorName: 'Quản lý nhà nước',
     });
     sheet.views = [{ state: 'frozen', ySplit: 1 }];
 
